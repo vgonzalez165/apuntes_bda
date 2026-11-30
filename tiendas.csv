@@ -1,0 +1,6 @@
+id_tienda,nombre,ciudad,provincia,activa
+001,ElectroCentro,León,León,true
+002,TechNorte,Oviedo,Asturias,true
+003,BitSur,Salamanca,Salamanca,true
+004,DataShop,Valladolid,Valladolid,true
+005,CloudStore,Burgos,Burgos,false

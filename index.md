@@ -16,18 +16,18 @@ title: BIG DATA APLICADO (Curso 2026-27)
 |          |                                                                                                               |                |       |
 |          | `PR0101` [Repositorio de prácticas](./practicas/ut01/pr0101.md)                                               | **08/11/2026** | `RA2` |
 |          |                                                                                                               |                |       |
-| **UT02** | **ALMACENAMIENTO DISTRIBUIDO E INTEGRIDAD CON HDFS**                                                          |                | `RA3` |
-|          | 2.1 [Arquitectura y conceptos fundamentales de Hadoop HDFS](./apuntes/ut02/01-arquitectura-conceptos-hdfs.md) |                | `RA3` |
-|          | 2.2 [Instalación de Hadoop y HDFS](./apuntes/ut02/02-instalacion-despliegue.md)                               |                | `RA3` |
-|          | 2.3 [Configuración y puesta en marcha de HDFS](./apuntes/ut02/03-configuracion-puesta-en-marcha.md)           |                | `RA3` |
-|          | 2.4 [Comandos básicos y CLI de HDFS](./apuntes/ut02/04-cli-hdfs-administracion.md)                            |                | `RA3` |
-|          | 2.5 [Dockerizando Hadoop](./apuntes/ut02/05-hadoop-docker.md)                                                 |                | `RA3` |
-|          | 2.6 [Acceso a Hadoop desde Docker](./apuntes/ut02/06-hadoop-python.md)                                        |                | `RA3` |
+| **UT02** | **ALMACENAMIENTO DISTRIBUIDO E INTEGRIDAD CON HDFS**                                                          |                | `RA2` |
+|          | 2.1 [Arquitectura y conceptos fundamentales de Hadoop HDFS](./apuntes/ut02/01-arquitectura-conceptos-hdfs.md) |                | `RA2` |
+|          | 2.2 [Instalación de Hadoop y HDFS](./apuntes/ut02/02-instalacion-despliegue.md)                               |                | `RA2` |
+|          | 2.3 [Configuración y puesta en marcha de HDFS](./apuntes/ut02/03-configuracion-puesta-en-marcha.md)           |                | `RA2` |
+|          | 2.4 [Comandos básicos y CLI de HDFS](./apuntes/ut02/04-cli-hdfs-administracion.md)                            |                | `RA2` |
+|          | 2.5 [Dockerizando Hadoop](./apuntes/ut02/05-hadoop-docker.md)                                                 |                | `RA2` |
+|          | 2.6 [Acceso a Hadoop desde Docker](./apuntes/ut02/06-hadoop-python.md)                                        |                | `RA2` |
 |          |                                                                                                               |                |       |
-|          | `PR0201` [Instalación de Hadoop en modo pseudo-distribuido](./practicas/ut02/pr0201.md)                       | **08/11/2026** | `RA3` |
-|          | `PR0202` [Uso del cliente HDFS (1)](./practicas/ut02/pr0202.md)                                               | **08/11/2026** | `RA3` |
-|          | `PR0203` [Uso del cliente HDFS (2)](./practicas/ut02/pr0203.md)                                               | **OPCIONAL**   | `RA3` |
-|          | `PR0204` [Pipeline de ingesta y procesamiento en Data Lake con HDFS](./practicas/ut02/pr0204.md)              | **--/--/----** | `RA3` |
+|          | `PR0201` [Instalación de Hadoop en modo pseudo-distribuido](./practicas/ut02/pr0201.md)                       | **08/11/2026** | `RA2` |
+|          | `PR0202` [Uso del cliente HDFS (1)](./practicas/ut02/pr0202.md)                                               | **08/11/2026** | `RA2` |
+|          | `PR0203` [Uso del cliente HDFS (2)](./practicas/ut02/pr0203.md)                                               | **OPCIONAL**   | `RA2` |
+|          | `PR0204` [Pipeline de ingesta y procesamiento en Data Lake con HDFS](./practicas/ut02/pr0204.md)              | **06/12/2026** | `RA2` |
 |          |                                                                                                               |                |       |
 | **UT03** | **DATA LAKES Y ALMACENAMIENTO DISTRIBUIDO EN CLOUD CON AMAZON S3**                                            |                | `RA1` |
 |          | 3.1 [Object Storage con AWS S3](./apuntes/ut03/01-object-storage.md)                                          |                | `RA1` |
@@ -35,8 +35,8 @@ title: BIG DATA APLICADO (Curso 2026-27)
 |          | 3.3 [Acceso a S3 desde Python](./apuntes/ut03/03-s3-python.md)                                                |                | `RA1` |
 |          | 3.4 [Formatos optimizados]()                                                                                  |                | `RA1` |
 |          |                                                                                                               |                |       |
-|          | `PR0301` [Ingesta en Data Lake (Capa Bronce) sobre Amazon S3](./practicas/ut03/pr0301.md)                     | **--/--/----** | `RA1` |
-|          | `PR0302` [Transformación a capa plata en Parquet](./practicas/ut03/pr0302.md)                     | **--/--/----** | `RA1` |
+|          | `PR0301` [Ingesta en Data Lake (Capa Bronce) sobre Amazon S3](./practicas/ut03/pr0301.md)                     | **06/12/2026** | `RA1` |
+|          | `PR0302` [Transformación a capa plata en Parquet](./practicas/ut03/pr0302.md)                                 | **06/12/2026** | `RA1` |
 |          |                                                                                                               |                |       |
 | **UT04** | **INGESTA DE DATOS EN ENTORNOS DISTRIBUIDOS**                                                                 |                | `RA1` |
 |          | 4.1 [Fundamentos y patrones de ingesta en Big Data]()                                                         |                | `RA1` |
@@ -50,18 +50,18 @@ title: BIG DATA APLICADO (Curso 2026-27)
 |          | 5.1 []()                                                                                                      |                | `RA1` |
 |          |                                                                                                               |                |       |
 | **UT06** | **MONITORIZACIÓN, FIABILIDAD Y RENDIMIENTO DEL SISTEMA**                                                      |                | `RA4` |
-|          | 6.1 [Fundamentos de observabilidad en entornos distribuidos]()                                                |                | `RA1` |
-|          | 6.2 [Monitorización del ecosistema Hadoop]()                                                                  |                | `RA1` |
-|          | 6.3 [Monitorización en cloud: AWS CloudWatch]()                                                               |                | `RA1` |
-|          | 6.4 [Getsión de alarmas y notificaciones]()                                                                   |                | `RA1` |
+|          | 6.1 [Fundamentos de observabilidad en entornos distribuidos]()                                                |                | `RA4` |
+|          | 6.2 [Monitorización del ecosistema Hadoop]()                                                                  |                | `RA4` |
+|          | 6.3 [Monitorización en cloud: AWS CloudWatch]()                                                               |                | `RA4` |
+|          | 6.4 [Getsión de alarmas y notificaciones]()                                                                   |                | `RA4` |
 |          |                                                                                                               |                |       |
 | **UT07** | **ANALÍTICA DE DATOS Y SIMULACIÓN DE MODELOS BI**                                                             |                | `RA5` |
-|          | 7.1 []()                                                                                                      |                | `RA1` |
-|          | 7.2 []()                                                                                                      |                | `RA1` |
-|          | 7.3 []()                                                                                                      |                | `RA1` |
-|          | 7.4 []()                                                                                                      |                | `RA1` |
-|          | 7.5 []()                                                                                                      |                | `RA1` |
-|          | 7.6 []()                                                                                                      |                | `RA1` |
+|          | 7.1 []()                                                                                                      |                | `RA5` |
+|          | 7.2 []()                                                                                                      |                | `RA5` |
+|          | 7.3 []()                                                                                                      |                | `RA5` |
+|          | 7.4 []()                                                                                                      |                | `RA5` |
+|          | 7.5 []()                                                                                                      |                | `RA5` |
+|          | 7.6 []()                                                                                                      |                | `RA5` |
 |          |                                                                                                               |                |       |
 |          | **PROYECTO**                                                                                                  |                |       |
 |          | [Proyecto BDA Curso 2026-27(Pendiente)]()                                                                     |                | `-`   |
