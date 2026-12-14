@@ -38,7 +38,7 @@ title: BIG DATA APLICADO (Curso 2026-27)
 |          | `PR0301` [Ingesta en Data Lake (Capa Bronce) sobre Amazon S3](./practicas/ut03/pr0301.md)                     | **06/12/2026** | `RA1` |
 |          |                                                                                                               |                |       |
 | **UT04** | **INGESTA DE DATOS EN ENTORNOS DISTRIBUIDOS**                                                                 |                | `RA1` |
-|          | 4.1 [Fundamentos y patrones de ingesta en Big Data]()                                                         |                | `RA1` |
+|          | 4.1 [Funciones serverless con AWS Lambda](./apuntes/ut04/01-funciones-lambda.md)                              |                | `RA1` |
 |          | 4.2 [Ingesta estructurada On-Premise: Apache Sqoop]()                                                         |                | `RA1` |
 |          | 4.3 [Ingesta de logs y flujos continuos On-Premise: Apache Flume]()                                           |                | `RA1` |
 |          | 4.4 [Ingesta serverles y arquitecturas dirigidas a eventos en AWS]()                                          |                | `RA1` |
