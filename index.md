@@ -39,11 +39,9 @@ title: BIG DATA APLICADO (Curso 2026-27)
 |          |                                                                                                               |                |       |
 | **UT04** | **INGESTA DE DATOS EN ENTORNOS DISTRIBUIDOS**                                                                 |                | `RA1` |
 |          | 4.1 [Funciones serverless con AWS Lambda](./apuntes/ut04/01-funciones-lambda.md)                              |                | `RA1` |
-|          | 4.2 [Ingesta estructurada On-Premise: Apache Sqoop]()                                                         |                | `RA1` |
-|          | 4.3 [Ingesta de logs y flujos continuos On-Premise: Apache Flume]()                                           |                | `RA1` |
-|          | 4.4 [Ingesta serverles y arquitecturas dirigidas a eventos en AWS]()                                          |                | `RA1` |
-|          | 4.5 [Catalogación y extracción gestionada: AWS Glue]()                                                        |                | `RA1` |
-|          | 4.6 [Ingesta en streaming a gran escala: Amazon Kinesis]()                                                    |                | `RA1` |
+|          | 4.2 [Ingesta en streaming con Amazon Kinesis]()                                                               |                | `RA1` |
+|          | 4.3 [Catalogación y extracción con AWS Glue]()                                                                |                | `RA1` |
+|          | 4.4 [Ingesta estructurada con Apache NiFi]()                                                                  |                | `RA1` |
 |          |                                                                                                               |                |       |
 | **UT05** | **PROCESAMIENTO DE DATOS DISTRIBUIDOS EN SPARK**                                                              |                | `RA1` |
 |          | 5.1 []()                                                                                                      |                | `RA1` |

@@ -11,7 +11,9 @@ Resultados de aprendizaje:  RA1
 
 # UT04. INGESTA DE DATOS EN ENTORNOS DISTRIBUIDOS
 
-## 1.1. Introducción a AWS Lambda
+## 1.- Funciones *serverless* con AWS Lambda
+
+### 1.1. Introducción a AWS Lambda
 
 **AWS Lambda** es un servicio de computación orientada a eventos que permite ejecutar código sin tener que aprovisionar ni administrar servidores físicamente.
 
@@ -30,7 +32,9 @@ El coste se calcula en función de dos factores:
    - Se factura en **milisegundos**.
    - El precio depende de la **cantidad de memoria** asignada a la función.
 
-**Tarifas de referencia para arquitectura `x86`:**
+
+Para que te hagas una idea, en la siguiente tabla se muestran precios de referencia en arquitectura `x86`.
+
 
 | Tramo mensual de duración (GB/segundo)        | Precio por duración                    | Precio por solicitudes                  |
 | :-------------------------------------------- | :------------------------------------- | :-------------------------------------- |
@@ -40,9 +44,8 @@ El coste se calcula en función de dos factores:
 
 
 
-## 1.2. Creación, prueba y monitorización de una función Lambda
+### 1.2. Creación, prueba y monitorización de una función Lambda
 
-### Estructura del código Python (`lambda_handler`)
 
 Una función Lambda en Python parte habitualmente de un fichero `lambda_function.py` con la siguiente estructura base:
 
@@ -60,7 +63,7 @@ def lambda_handler(event, context):
     #raise Exception('Something went wrong')
 ```
 
-La función `lambda_handler` recibe siempre dos parámetros:
+Esta función recibe siempre dos parámetros:
 
 - **`event`**: es un diccionario de Python que contiene la información que disparó la función. Su estructura depende del origen que la invocó:
   - Si procede de **Amazon S3**, contendrá el nombre del *bucket* y la clave (`key`) del archivo.
@@ -72,23 +75,23 @@ La función `lambda_handler` recibe siempre dos parámetros:
   - `context.log_group_name`: grupo de registros de CloudWatch donde se escribe la salida de `print()`.
   - `context.get_remaining_time_in_millis()`: milisegundos restantes antes de que la función se detenga por *timeout*.
 
-### Preparación del entorno y creación de la función con AWS CLI
 
-Antes de ejecutar los comandos en **AWS CloudShell** (o en una terminal local configurada con las credenciales del laboratorio), conviene guardar en variables de entorno la región (por ejemplo, `us-east-1` en entornos AWS Academy), el ARN del rol **`LabRole`** y el ID de tu cuenta de AWS para reutilizarlos en toda la unidad:
+Antes de ejecutar los comandos en **AWS CLI**, conviene guardar en variables de entorno la región (por ejemplo, `us-east-1` en entornos AWS Academy), el ARN del rol **`LabRole`** y el ID de tu cuenta de AWS para reutilizarlos en toda la unidad:
 
 ```bash
 export AWS_REGION="us-east-1"
 export ROLE_ARN=$(aws iam get-role --role-name LabRole --query 'Role.Arn' --output text)
 export ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
 ```
+La función de los comandos invocados es:
 
 - `aws iam get-role --role-name LabRole`: obtiene el ARN completo del rol preconfigurado en AWS Academy que necesitan las funciones Lambda para ejecutarse y escribir logs en CloudWatch.
 - `aws sts get-caller-identity`: devuelve el identificador numérico de 12 dígitos de tu cuenta (`ACCOUNT_ID`), útil para construir ARNs y nombres de *buckets* únicos.
 
-> **Flujo de trabajo en AWS CLI:** para desplegar una función Lambda desde terminal siempre se sigue el mismo ciclo: escribir el archivo `.py`, empaquetarlo en un `.zip` y subirlo con `aws lambda create-function`.
+
+El **flujo de trabajo en AWS CLI** para desplegar funciones Lambda es siempre el mismo: escribir el archivo `.py`, empaquetarlo en un `.zip` y subirlo con `aws lambda create-function`. Veámoslo paso a paso:
 
 1. Crea el fichero `lambda_function.py` con el código de ejemplo *Hello world*:
-
    ```bash
    cat << 'EOF' > lambda_function.py
    import json
@@ -118,12 +121,12 @@ export ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
      --region "$AWS_REGION"
    ```
 
-  Detalle de cada parámetro:
+  Los parámetros que se le pasan a la función `aws lambda create` son:
   
    - `--function-name`: identificador único de la función dentro de la región. Debe tener entre `1` y `64` caracteres y usar únicamente `a-z`, `A-Z`, `0-9`, guiones (`-`) o guiones bajos (`_`).
    - `--runtime`: entorno de ejecución de Python (`python3.12`; puedes sustituirlo por `python3.13` o `python3.14` según la versión disponible en tu región).
    - `--architectures`: arquitectura de CPU (`x86_64` o `arm64`).
-   - `--role`: ARN del rol de ejecución (`LabRole`).
+   - `--role`: ARN del rol de ejecución, recuerda que al principio lo guardamos en una variable de entorno.
    - `--handler`: punto de entrada con el formato `<nombre_archivo_sin_py>.<nombre_funcion>` (`lambda_function.lambda_handler`).
    - `--zip-file fileb://...`: el prefijo **`fileb://`** indica a AWS CLI que lea el fichero en **binario puro** (es obligatorio para archivos `.zip`).
 
@@ -136,9 +139,7 @@ export ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
      --region "$AWS_REGION"
    ```
 
-### Despliegue de cambios y prueba desde AWS CLI
-
-Cada vez que modifiques `lambda_function.py`, debes volver a empaquetar el `.zip` y subir el nuevo código con `aws lambda update-function-code` para que los cambios entren en vigor:
+Cada vez que **modifiques** `lambda_function.py`, debes volver a empaquetar el `.zip` y subir el nuevo código con `aws lambda update-function-code` para que los cambios entren en vigor:
 
 ```bash
 zip myTestFunction.zip lambda_function.py
@@ -164,29 +165,31 @@ aws lambda invoke \
 
 cat respuesta.json
 ```
+Los parámetros son:
 
 - `--cli-binary-format raw-in-base64-out` permite pasar el JSON directamente en texto plano en la versión 2 de AWS CLI.
 - `--log-type Tail` devuelve los últimos 4 KB del log codificados en Base64 dentro del campo `LogResult`. Al decodificarlo con `base64 --decode` verás las líneas `START RequestId`, las salidas generadas con `print()`, `END RequestId` y `REPORT RequestId` (donde figuran `Duration`, `Billed Duration`, `Memory Size`, `Max Memory Used` e `Init Duration`).
 - `respuesta.json` almacena el valor devuelto por el `return` de la función (en este ejemplo, `"value1"`).
 
-### Tipos de invocaciones de funciones Lambda
+                                               
+
+### 1.2.- El servicio de monitoreo Amazon CloudWatch
+
+En el ejemplo anterior hicimos una llamada **síncrona** a la función Lambda para probar su funcionamiento. Sin embargo, lo habitual es que las funciones Lambda se activen mediante llamadas **asíncronas** activadas por eventos.
 
 | Característica              | Invocación síncrona                                                                        | Invocación asíncrona                                                                                              |
 | :-------------------------- | :----------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
 | **Comportamiento**          | El cliente realiza la llamada y espera a que la función termine para recibir la respuesta. | AWS Lambda coloca el evento en una cola interna y libera al cliente de inmediato.                                 |
 | **Gestión de fallos**       | Si la función falla, el **cliente** es responsable de reintentar la llamada.               | **AWS** gestiona automáticamente los reintentos.                                                                  |
 | **Destinos**                | Devuelve la respuesta directamente al cliente.                                             | Se puede configurar qué hacer si el evento tiene éxito o falla (enviarlo a **SQS**, **SNS** o a otra **Lambda**). |
-| **Casos de uso habituales** | Llamadas desde **API Gateway** o **AWS CLI**.                                              | Eventos de **Amazon S3**, **Amazon SNS** o **CloudWatch Logs**.                                                   |
+| **Casos de uso habituales** | Llamadas desde **API Gateway** o **AWS CLI**.                                              | Eventos de **Amazon S3**, **Amazon SNS** o **CloudWatch Logs**.    
 
-### Monitorización y registros con Amazon CloudWatch
+Cuanto realizamos una llamada asíncrona, ya no podemos ver el resultado de la función en el momento, sino que tenemos que hacer uso de Amazon Cloudwatch. **Amazon CloudWatch** es el servicio de monitoreo y observabilidad diseñado para detectar anomalías, visualizar métricas y reaccionar ante cambios en los recursos y aplicaciones:
 
-**Amazon CloudWatch** es el servicio de monitoreo y observabilidad diseñado para detectar anomalías, visualizar métricas y reaccionar ante cambios en los recursos y aplicaciones:
-
-- **Métricas:** recolecta datos numéricos sobre el rendimiento de los sistemas (uso de CPU de instancias EC2, número de invocaciones (`Invocations`), duración (`Duration`), errores (`Errors`) o limitaciones (`Throttles`) en Lambda, etc.).
+- **Métricas:** recolecta datos numéricos sobre el rendimiento de los sistemas (uso de CPU de instancias EC2, número de invocaciones, duración, errores o limitaciones en Lambda, etc.).
 - **Logs:** centraliza y almacena registros de texto de los servicios. En funciones Lambda, todo lo que se escriba con `print()` termina automáticamente en el grupo de registros `/aws/lambda/<nombre-funcion>`.
 - **Alarmas:** permiten reaccionar ante umbrales enviando un correo vía SNS, deteniendo una instancia o activando *Auto Scaling* si hay mucha carga.
 
-#### Consultar logs y métricas de CloudWatch desde AWS CLI
 
 Desde la terminal puedes leer en cualquier momento el grupo de registros `/aws/lambda/<nombre-funcion>`, donde quedan registradas las líneas de cada ejecución (`INIT_START`, `START`, salidas de `print()`, `END` y `REPORT`):
 
@@ -230,78 +233,9 @@ aws cloudwatch get-metric-statistics \
   --region "$AWS_REGION"
 ```
 
-*(Nota: la sintaxis `date -d '1 hour ago'` funciona directamente en Linux y AWS CloudShell).*
 
----
 
-## 1.3. Invocaciones Lambda síncronas
-
-### Crear la función `lambda_sync` con AWS CLI
-
-Crea el fichero `lambda_function.py` con una respuesta JSON estándar (`statusCode` y `body`), empaquétalo y despliega la función `lambda_sync`:
-
-```bash
-cat << 'EOF' > lambda_function.py
-import json
-
-def lambda_handler(event, context):
-    return {
-        'statusCode': 200,
-        'body': json.dumps('Hello from Lambda!')
-    }
-EOF
-
-zip lambda_sync.zip lambda_function.py
-
-aws lambda create-function \
-  --function-name lambda_sync \
-  --runtime python3.12 \
-  --architectures x86_64 \
-  --role "$ROLE_ARN" \
-  --handler lambda_function.lambda_handler \
-  --zip-file fileb://lambda_sync.zip \
-  --region "$AWS_REGION"
-```
-
-### Invocar la función síncronamente con AWS CLI
-
-1. Verifica que tu variable `$AWS_REGION` coincide con la región donde creaste la función (por ejemplo, `us-east-1`) y lista las funciones disponibles para comprobar que aparece `lambda_sync`:
-   ```bash
-   aws lambda list-functions --region "$AWS_REGION"
-   ```
-   En la salida JSON podrás localizar la entrada con `"FunctionName": "lambda_sync"`, su `FunctionArn`, `Runtime`, `Role`, `Handler`, `Timeout` y `MemorySize`.
-
-2. Invoca la función de forma síncrona (es el modo por defecto cuando no se especifica `--invocation-type`):
-   ```bash
-   aws lambda invoke \
-     --function-name lambda_sync \
-     --cli-binary-format raw-in-base64-out \
-     --payload '{"key1":"value1","key2":"value2"}' \
-     --region "$AWS_REGION" \
-     response.json
-   ```
-   - `response.json` indica el fichero local donde AWS CLI guardará el cuerpo devuelto por la función.
-   - En la terminal recibirás el estado de la invocación:
-     ```json
-     {
-         "StatusCode": 200,
-         "ExecutedVersion": "$LATEST"
-     }
-     ```
-     El código HTTP **`200`** confirma que la función se ha ejecutado correctamente de manera síncrona.
-
-3. Consulta el contenido del fichero de respuesta:
-   ```bash
-   cat response.json
-   ```
-   Salida obtenida:
-   ```text
-   {"statusCode": 200, "body": "\"Hello from Lambda!\""}
-   ```
-
----
-
-## 1.4. Invocaciones Lambda asíncronas y cola de mensajes fallidos (DLQ con SQS)
+### 1.3.- Invocaciones Lambda asíncronas y cola de mensajes fallidos (DLQ con SQS)
 
 Las **invocaciones asíncronas** se producen cuando la función recibe un evento de forma desacoplada (por ejemplo, desde Amazon S3, Amazon SNS o CloudWatch Events / EventBridge), o al invocar explícitamente con tipo `Event`.
 
@@ -315,7 +249,7 @@ Características clave del procesamiento asíncrono:
 - En caso de error durante la ejecución, Lambda volverá a reintentar la función hasta **3 intentos en total** (la ejecución inicial más 2 reintentos por defecto).
 - Es posible definir una **DLQ (*Dead Letter Queue* / cola de mensajes fallidos)** mediante **Amazon SNS** o **Amazon SQS** para conservar los eventos cuyo procesamiento haya fallado tras agotar los reintentos.
 
-### Crear y probar una función asíncrona con AWS CLI
+Vamos a ver cómo crear una función Lambda asíncrona desde AWS CLI:
 
 1. Crea la función `lambda_async` con un código que imprima el valor de `key1` recibido en el evento:
 
@@ -361,9 +295,9 @@ Características clave del procesamiento asíncrono:
    aws logs tail /aws/lambda/lambda_async --since 5m --region "$AWS_REGION"
    ```
 
-### Comportamiento ante errores y reintentos automáticos
+Vamos a ver ahora cómo se comportan las funciones asíncronas cuando hay un error. En el siguiente ejemplo vamos a forzar una excepción en la función Lambda y ver qué pasa:
 
-1. Modifica `lambda_function.py` para forzar una excepción, vuelve a empaquetar y redespliega con `update-function-code`:
+1. Modifica `lambda_function.py` para forzar la excepción, vuelve a empaquetar y redespliega con `update-function-code`:
 
    ```bash
    cat << 'EOF' > lambda_function.py
@@ -400,7 +334,9 @@ Características clave del procesamiento asíncrono:
    - Se registra `[ERROR] Exception: Ha habido una excepción`.
    - AWS reintenta la ejecución automáticamente con el mismo `RequestId` (por ejemplo, el segundo intento se lanza aproximadamente un minuto después del primero), alcanzando hasta **3 intentos en total** (1 inicial + 2 reintentos).
 
-### Configuración asíncrona y comparativa entre Amazon SQS y Amazon SNS
+
+### 1.4.- Uso de colas con funciones Lambda: servicios Amazon SQS y Amazon SNS
+
 
 Por defecto, toda función Lambda configurada para invocaciones asíncronas aplica estos límites:
 
@@ -412,14 +348,15 @@ Puedes consultar estos parámetros en cualquier momento con `aws lambda get-func
 
 Para gestionar los mensajes fallidos utilizaremos **Amazon SQS**, aunque conviene distinguir entre **SQS** y **SNS**:
 
-| Característica | Amazon SQS (*Simple Queue Service*) | Amazon SNS (*Simple Notification Service*) |
-| :--- | :--- | :--- |
-| **Tipo de servicio** | Servicio de **colas**. | Servicio de mensajería **Pub/Sub** (*Publicación/Suscripción*). |
-| **Funcionamiento** | Un productor envía un mensaje a una cola. Queda guardado hasta que un consumidor esté libre, lo recoge, lo procesa y lo borra. | Un productor envía un mensaje a un tema (*topic*). SNS reparte ese mensaje a todos los suscritos a ese tema. |
-| **Modelo** | **Pull:** el receptor pide el dato. | **Push:** SNS envía el dato. |
-| **Persistencia / Destinos** | Persistencia: si el consumidor está caído, el mensaje no se pierde. | Los destinatarios pueden ser correos electrónicos, SMS, funciones Lambda, *endpoints* HTTP o colas SQS. |
+| Característica              | Amazon SQS (*Simple Queue Service*)                                                                                            | Amazon SNS (*Simple Notification Service*)                                                                   |
+| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| **Tipo de servicio**        | Servicio de **colas**.                                                                                                         | Servicio de mensajería **Pub/Sub** (*Publicación/Suscripción*).                                              |
+| **Funcionamiento**          | Un productor envía un mensaje a una cola. Queda guardado hasta que un consumidor esté libre, lo recoge, lo procesa y lo borra. | Un productor envía un mensaje a un tema (*topic*). SNS reparte ese mensaje a todos los suscritos a ese tema. |
+| **Modelo**                  | **Pull:** el receptor pide el dato.                                                                                            | **Push:** SNS envía el dato.                                                                                 |
+| **Persistencia / Destinos** | Persistencia: si el consumidor está caído, el mensaje no se pierde.                                                            | Los destinatarios pueden ser correos electrónicos, SMS, funciones Lambda, *endpoints* HTTP o colas SQS.      |
 
-### Crear la cola en Amazon SQS y asociarla como DLQ con AWS CLI
+
+Vamos a ver cómo crear la cola en SQS y asociarla como DLQ desde AWS CLI. DLQ significa *Dead Letter Queue* (cola de mensajes fallidos) y es una cola secundaria donde se apartan los mensajes o eventos que no se pudieron procesar o entregar correctamente tras varios intentos.
 
 1. **Crear la cola SQS** (por defecto `create-queue` crea una cola **Estándar**, con entrega al menos una vez y orden de mejor esfuerzo) y guardar tanto su URL como su ARN en variables de entorno:
 
@@ -438,7 +375,7 @@ Para gestionar los mensajes fallidos utilizaremos **Amazon SQS**, aunque convien
    echo "Cola creada: $QUEUE_ARN"
    ```
 
-2. **Asociar la DLQ y ajustar reintentos/antigüedad máxima.** En AWS CLI esta configuración se realiza con dos comandos independientes:
+2. **Asociar la DLQ y ajustar reintentos/antigüedad máxima.** en AWS CLI esta configuración se realiza con dos comandos independientes:
    - `update-function-configuration --dead-letter-config` vincula la cola SQS (o tema SNS) de mensajes fallidos a la función.
    - `put-function-event-invoke-config` define cuántos reintentos automáticos realizará Lambda (`0`, `1` o `2`) y la antigüedad máxima del evento en la cola interna en segundos (`60` a `21600`).
 
@@ -470,7 +407,7 @@ Para gestionar los mensajes fallidos utilizaremos **Amazon SQS**, aunque convien
      --region "$AWS_REGION"
    ```
 
-### Probar la DLQ e inspeccionar el mensaje fallido en SQS
+Ahora vamos a probar la DLQ e inspeccionar el mensaje fallido en SQS:
 
 1. Vuelve a invocar `lambda_async` (con la excepción activa) usando `--invocation-type Event` y espera unos minutos comprobando en los logs que falla tras agotar sus reintentos:
 
@@ -514,28 +451,23 @@ Para gestionar los mensajes fallidos utilizaremos **Amazon SQS**, aunque convien
 > aws sqs purge-queue --queue-url "$QUEUE_URL" --region "$AWS_REGION"
 > ```
 
----
 
 ## 1.5. CloudWatch Events y Amazon EventBridge
-
-### Diferencia entre CloudWatch Events y Amazon EventBridge
 
 Aunque en la documentación y los servicios de AWS puedan aparecer referencias a ambos, **Amazon EventBridge es la evolución de CloudWatch Events**:
 
 - EventBridge realiza las mismas funciones que CloudWatch Events, pero con funcionalidades añadidas.
 - La **diferencia principal** es que CloudWatch Events se centraba únicamente en eventos de servicios de AWS, mientras que **EventBridge** permite integrar también **aplicaciones de terceros (SaaS)** (como *Zendesk* o *Shopify*) y **aplicaciones propias personalizadas**.
 
-### Arquitectura de EventBridge
 
-Amazon EventBridge es un **bus de eventos sin servidor (*serverless*)** compuesto por tres elementos:
+En cuanto a su arquitectura, Amazon EventBridge es un **bus de eventos sin servidor (*serverless*)** compuesto por tres elementos:
 
 1. **Orígenes (*Producers*):** recibe señales procedentes de servicios de AWS, aplicaciones SaaS y de tu propio código.
 2. **Reglas (*Rules*):** definen filtros o programaciones que determinan cuándo se dispara un evento.
 3. **Destinos (*Targets*):** envían la señal a más de 20 destinos posibles, como una función Lambda, una cola SQS, un flujo de Amazon Kinesis o un tema de SNS.
 
-### Crear una regla programada en EventBridge con AWS CLI
 
-En este ejercicio configuraremos una regla para que invoque una función Lambda cada minuto. Desde AWS CLI el proceso requiere cinco pasos explícitos, incluyendo conceder manualmente el permiso de invocación a EventBridge sobre la función Lambda.
+Vamos a ver ahora cómo configurar una regla para que invoque una función Lambda cada minuto. Desde AWS CLI el proceso requiere cinco pasos explícitos, incluyendo conceder manualmente el permiso de invocación a EventBridge sobre la función Lambda.
 
 1. **Crear la función `Lambda-EventBridge` y capturar su ARN:**
 
@@ -571,7 +503,7 @@ En este ejercicio configuraremos una regla para que invoque una función Lambda 
      --query 'RuleArn' --output text)
    ```
 
-   **Formatos admitidos en `--schedule-expression`:**
+   Los formatos admitidos en `--schedule-expression` son:
    - **Frecuencia periódica (`rate`):** `"rate(1 minute)"` (singular si es `1`) o `"rate(5 minutes)"`, `"rate(1 hour)"`, `"rate(1 day)"`.
    - **Expresión CRON (`cron`):** siempre en horario UTC con seis campos (`minutos`, `horas`, `día del mes`, `mes`, `día de la semana`, `año`), por ejemplo `"cron(0 8 * * ? *)"` (todos los días a las 08:00 UTC).
 
@@ -612,7 +544,6 @@ En este ejercicio configuraremos una regla para que invoque una función Lambda 
    aws events delete-rule --name rule-test --region "$AWS_REGION"
    ```
 
-#### Estructura del evento recibido desde EventBridge
 
 Al revisar los logs en CloudWatch tras una ejecución programada, observarás que EventBridge envía un JSON con la siguiente estructura:
 
@@ -634,19 +565,18 @@ Al revisar los logs en CloudWatch tras una ejecución programada, observarás qu
 
 > **Recomendación al terminar la práctica:** recuerda **desactivar** (`disable-rule`) o **eliminar** (`remove-targets` + `delete-rule`) la regla en EventBridge para que no siga invocando la función Lambda indefinidamente cada minuto.
 
----
+
 
 ## 1.6. Notificaciones de eventos de Amazon S3
 
 Otra fuente habitual de eventos para disparar funciones Lambda es **Amazon S3**. Los eventos pueden lanzarse por diversos motivos: al subir un archivo, al copiarlo, al eliminarlo o incluso al modificar sus permisos.
 
-**Ejemplos de uso:**
+Algunos ejemplos de uso son:
+
 - Generar automáticamente una miniatura de una imagen en cuanto se sube a un bucket.
 - Limpiar y procesar automáticamente los datos de un fichero CSV al subirlo.
 
-### Configurar un disparador de S3 a Lambda con AWS CLI
-
-> **Importante:** el *bucket* de S3 debe crearse en la **misma región** que la función Lambda. Además, es obligatorio conceder primero el permiso de invocación sobre la función Lambda **antes** de activar la notificación en el *bucket*.
+Vamos a ver cómo configurar un disparador de S3 a Lambda con AWS CLI. Es importante que el *bucket* de S3 se haya creado en la **misma región** que la función Lambda. Además, es obligatorio conceder primero el permiso de invocación sobre la función Lambda **antes** de activar la notificación en el *bucket*.
 
 1. **Crear la función `lambda-s3` y guardar su ARN:**
 
@@ -680,8 +610,6 @@ Otra fuente habitual de eventos para disparar funciones Lambda es **Amazon S3**.
      --bucket "$BUCKET_NAME" \
      --region "$AWS_REGION"
    ```
-
-   *(Nota: en la región `us-east-1` no se pasa `--create-bucket-configuration`; si trabajas en otra región como `eu-west-1`, añade `--create-bucket-configuration LocationConstraint=$AWS_REGION`).*
 
 3. **Autorizar a Amazon S3 a invocar la función Lambda (`add-permission`):**
 
@@ -741,7 +669,7 @@ Otra fuente habitual de eventos para disparar funciones Lambda es **Amazon S3**.
    aws lambda get-policy --function-name lambda-s3 --region "$AWS_REGION"
    ```
 
-5. **Probar la integración subiendo un archivo y revisar los logs:**
+5. Probar la integración subiendo un archivo y revisar los logs:
 
    ```bash
    echo '{"pasajero": "Ana", "sobrevivio": 1}' > titanic.json
@@ -750,8 +678,6 @@ Otra fuente habitual de eventos para disparar funciones Lambda es **Amazon S3**.
 
    aws logs tail /aws/lambda/lambda-s3 --since 5m --region "$AWS_REGION"
    ```
-
-### Estructura del evento recibido desde Amazon S3
 
 El evento que S3 envía a Lambda llega en una lista `Records`. A continuación se muestra un ejemplo real de la estructura recibida al subir `titanic.json`:
 
@@ -802,20 +728,11 @@ Los tres campos clave que conviene identificar dentro de `event['Records'][0]` s
 - **Nombre del bucket:** `event['Records'][0]['s3']['bucket']['name']` → `"bucket-s3-prueba-lambda"`
 - **Nombre del fichero que lanzó el evento:** `event['Records'][0]['s3']['object']['key']` → `"titanic.json"`
 
-```python
-def lambda_handler(event, context):
-    record = event['Records'][0]
-    tipo_evento = record['eventName']
-    bucket = record['s3']['bucket']['name']
-    fichero = record['s3']['object']['key']
-    print(f"Evento: {tipo_evento} | Bucket: {bucket} | Fichero: {fichero}")
-```
 
----
 
-## 1.7. Gestión habitual y limpieza de recursos desde AWS CLI
 
-### Modificar memoria, *timeout* y variables de entorno
+### 1.7. Modificación de parámetros de una función Lambda
+
 
 Sin necesidad de reempaquetar el código, puedes ajustar los recursos de cualquier función desde la terminal con `update-function-configuration`:
 
@@ -827,28 +744,14 @@ aws lambda update-function-configuration \
   --environment "Variables={ENTORNO=practica,BUCKET_ORIGEN=$BUCKET_NAME}" \
   --region "$AWS_REGION"
 ```
+Algunos parámetros que puedes cambiar son:
 
 - `--memory-size`: memoria RAM en MB (de `128` a `10240`). Al incrementar la memoria, AWS también asigna proporcionalmente más potencia de CPU y ancho de banda de red.
 - `--timeout`: tiempo máximo de ejecución en segundos (por defecto `3` s; máximo `900` s = `15` min).
 - `--environment`: variables accesibles desde Python con `os.environ['BUCKET_ORIGEN']`.
 
-### Empaquetar librerías externas de Python
 
-El entorno de Python en Lambda incluye la biblioteca estándar y el SDK **`boto3`**, pero si necesitas paquetes externos (por ejemplo, `requests`) debes instalarlos dentro de la carpeta que vas a comprimir:
-
-```bash
-mkdir -p paquete
-pip install -t ./paquete requests
-cp lambda_function.py ./paquete/
-(cd paquete && zip -r ../funcion_con_deps.zip .)
-
-aws lambda update-function-code \
-  --function-name mi-funcion \
-  --zip-file fileb://funcion_con_deps.zip \
-  --region "$AWS_REGION"
-```
-
-### Resumen rápido de comandos AWS CLI
+### 1.8.- Resumen rápido de comandos AWS CLI
 
 | Operación                                 | Comando principal en AWS CLI                                                             |
 | :---------------------------------------- | :--------------------------------------------------------------------------------------- |
@@ -865,7 +768,8 @@ aws lambda update-function-code \
 | **Disparador desde S3**                   | `aws lambda add-permission` + `aws s3api put-bucket-notification-configuration`          |
 | **Eliminar función**                      | `aws lambda delete-function`                                                             |
 
-### Limpieza completa de los recursos creados en este apartado
+
+### 1.9.- Limpieza completa de los recursos creados en este apartado
 
 En entornos **AWS Academy**, es buena práctica eliminar todos los recursos de prueba al finalizar la sesión para mantener limpia la cuenta y no consumir presupuesto innecesariamente:
 
