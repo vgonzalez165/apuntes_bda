@@ -43,6 +43,8 @@ title: BIG DATA APLICADO (Curso 2026-27)
 |          | 4.3 [Catalogación y extracción con AWS Glue]()                                                                |                | `RA1` |
 |          | 4.4 [Ingesta estructurada con Apache NiFi]()                                                                  |                | `RA1` |
 |          |                                                                                                               |                |       |
+|          | `PR0401` [Introducción a AWS Lambda](./practicas/ut04/pr0401.md)                                              | **xx/xx/xxxx** | `RA1` |
+|          |                                                                                                               |                |       |
 | **UT05** | **PROCESAMIENTO DE DATOS DISTRIBUIDOS EN SPARK**                                                              |                | `RA1` |
 |          | 5.1 []()                                                                                                      |                | `RA1` |
 |          |                                                                                                               |                |       |
